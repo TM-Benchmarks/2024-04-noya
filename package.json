@@ -1,11 +1,11 @@
 {
   "name": "noya-vaults",
   "scripts": {
-    "compile": "forge build"
+    "compile": "hardhat compile"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^3.0.0",
-    "hardhat": "^2.19.1"
+    "hardhat": "^2.22.6"
   },
   "dependencies": {
     "@balancer-labs/v2-interfaces": "^0.4.0",

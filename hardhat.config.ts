@@ -1,4 +1,5 @@
 import { HardhatUserConfig } from "hardhat/config";
+import { NetworksUserConfig } from "hardhat/types";
 import "@nomicfoundation/hardhat-toolbox";
 import "hardhat-contract-sizer";
 import * as dotenv from "dotenv";
@@ -6,7 +7,46 @@ import "solidity-docgen";
 
 dotenv.config();
 
-const config: any = {
+const normalizePrivateKey = (value?: string) => {
+  if (!value) return undefined;
+  return value.startsWith("0x") ? value : `0x${value}`;
+};
+
+const ownerPrivateKey = normalizePrivateKey(process.env.OWNER_PRIVATE_KEY);
+
+const networks: NetworksUserConfig = {
+  hardhat: {
+    forking: {
+      url: "https://rpc.ankr.com/eth",
+    },
+  },
+};
+
+const addNetwork = (name: string, urlEnvVar: string) => {
+  const url = process.env[urlEnvVar];
+  if (!url || !ownerPrivateKey) {
+    return;
+  }
+  networks[name] = {
+    url,
+    accounts: [ownerPrivateKey],
+  };
+};
+
+addNetwork("sepolia", "SEPOLIA_RPC");
+addNetwork("sepolia_op", "SEPOLIA_OP_RPC");
+addNetwork("base", "BASE_RPC");
+addNetwork("optimism", "OPTIMISM_RPC");
+addNetwork("arbitrum", "ARBITRUM_RPC");
+addNetwork("polygon", "POLYGON_RPC");
+addNetwork("ethereum", "ETHEREUM_RPC");
+addNetwork("BNB", "BNB_RPC");
+addNetwork("AVAX", "AVAX_RPC");
+addNetwork("gnosis", "GNOSIS_RPC");
+addNetwork("polygon_zk", "POLYGON_ZK_RPC");
+addNetwork("zkSync", "ZKSYNC_RPC");
+
+const config: HardhatUserConfig = {
   solidity: {
     version: "0.8.20",
     settings: {
@@ -84,6 +124,8 @@ const config: any = {
     clear: true,
     only: ["contracts"],
   },
+
+  networks,
 };
 
 export default config;
